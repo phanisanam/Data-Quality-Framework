@@ -1,0 +1,25 @@
+resources:
+  jobs:
+    driver_job:
+      name: driver_job
+      tasks:
+        - task_key: Transformations
+          notebook_task:
+            notebook_path: ../src/dabwithcicd/framework/transformations/driver_transformations.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+        - task_key: Validations
+          depends_on:
+            - task_key: Transformations
+          notebook_task:
+            notebook_path: ../src/dabwithcicd/framework/validataions/drivers_validation.ipynb
+            base_parameters:
+              catalog: "${var.catalog}"
+              schema: "${var.schema}"
+          max_retries: 1
+          min_retry_interval_millis: 900000
+          disable_auto_optimization: false
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
